@@ -110,7 +110,7 @@ em{font-style:normal;color:var(--gold-2)}
   border-top:1px solid var(--line);border-bottom:1px solid var(--line);
   opacity:0;visibility:hidden;transform:translateY(-6px);transition:opacity .25s,transform .25s var(--ease),visibility .25s}
 .has-mega.open .mega{opacity:1;visibility:visible;transform:none}
-.mega-in{max-width:var(--page);margin:0 auto;padding:28px var(--gutter) 34px;display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.mega-in{max-width:var(--page);margin:0 auto;padding:28px var(--gutter) 34px;display:grid;grid-template-columns:repeat(5,1fr);gap:18px}
 .mega-card{position:relative;border-radius:var(--r-lg);overflow:hidden;aspect-ratio:16/10;background:var(--char)}
 .mega-card img.bg{width:100%;height:100%;object-fit:cover;transition:transform .6s var(--ease),filter .4s}
 .mega-card:hover img.bg{transform:scale(1.06);filter:brightness(1.1)}
@@ -193,7 +193,7 @@ section{position:relative}
 .slide .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
 .slide p{font-size:clamp(16px,1.2vw,19px);color:#E6DCD0;margin-bottom:24px}
 .slide .actions{display:flex;flex-wrap:wrap;gap:10px}
-.tabs{position:absolute;z-index:3;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line)}
+.tabs{position:absolute;z-index:3;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--line)}
 .tab{position:relative;padding:18px clamp(12px,2vw,26px) 20px;background:rgba(11,9,7,.55);backdrop-filter:blur(8px);border:0;border-right:1px solid var(--line);
   color:var(--ash);text-align:left;cursor:pointer;font:700 16px/1 var(--f-head);letter-spacing:.1em;text-transform:uppercase;transition:color .25s,background .25s}
 .tab:last-child{border-right:0}
@@ -216,7 +216,7 @@ section{position:relative}
   font:600 13px/1 var(--f-head);letter-spacing:.16em;text-transform:uppercase;transition:all .2s}
 .filters button:hover{color:var(--bone);border-color:var(--bone)}
 .filters button[aria-pressed="true"]{background:var(--bone);color:var(--night);border-color:var(--bone)}
-.games{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(14px,1.6vw,24px)}
+.games{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(14px,1.6vw,24px)}
 @media (max-width:1100px){.games{grid-template-columns:repeat(2,1fr)}}
 @media (max-width:560px){.games{grid-template-columns:1fr}}
 .card{position:relative;display:block;border-radius:var(--r-lg);overflow:hidden;background:var(--char);aspect-ratio:3/4;isolation:isolate;
@@ -400,5 +400,11 @@ body{--g-night:var(--night);--g-accent:var(--ember);--g-accent-2:var(--gold-2)}
 .t-heat{--g-accent:#FF5E36;--g-accent-2:#FFB27A}
 .t-volt{--night:#070910;--char:#0E1222;--g-night:#070910;--g-accent:#4DE6FF;--g-accent-2:#FFD36A;--ember:#4DE6FF;--on-accent:#03121A;--gold:#FFCC40;--gold-2:#FFE08A}
 .t-marc{--night:#070909;--char:#0F1413;--g-night:#070909;--g-accent:#E5484D;--g-accent-2:#CDEFE6;--ember:#E5484D;--on-accent:#140405;--gold:#CDEFE6;--gold-2:#F0FFFB}
+.t-totem{--night:#0E0D14;--char:#17141F;--g-night:#0E0D14;--g-accent:#FFB347;--g-accent-2:#FFD65E;--ember:#FFB347;--on-accent:#1A1006;--gold:#FFD65E;--gold-2:#FFE6A0}
 .t-ludus{--night:#0C0907;--char:#16110D;--g-night:#0C0907;--g-accent:#E0A44A;--g-accent-2:#F2DEB0;--ember:#E0A44A;--on-accent:#1A1006;--gold:#E0A44A;--gold-2:#F7E3BB}
-body.t-volt,body.t-marc,body.t-ludus{background:var(--night)}
+body.t-volt,body.t-marc,body.t-ludus,body.t-totem{background:var(--night)}
+
+/* pixel art : TOTEMYTH reste net a toutes les tailles */
+img[src*="totemyth-"]{image-rendering:pixelated}
+/* cinq jeux dans le méga-menu : le statut passe sous le nom */
+.mega-card .cap{flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:6px}
