@@ -1,0 +1,7 @@
+# À placer DANS le bloc existant « lobby.anquri.net { ... } », avant le reverse_proxy du lobby.
+# /stats/* part vers le service de statistiques ; tout le reste continue vers le lobby.
+
+	redir /stats /stats/
+	handle_path /stats/* {
+		reverse_proxy 127.0.0.1:5080
+	}

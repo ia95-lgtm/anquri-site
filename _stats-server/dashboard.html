@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>ANQURI — statistiques du site</title>
+<style>
+:root{--night:#0B0907;--char:#14100D;--char-2:#1C1612;--line:rgba(244,236,226,.10);--line-2:rgba(244,236,226,.2);
+  --bone:#F4ECE2;--ash:#A69C92;--ash-2:#7D746C;--ember:#FF6A2B;--gold:#E8B45E;--bad:#FF7A7E}
+*{box-sizing:border-box}
+body{margin:0;background:var(--night);color:var(--bone);font:15px/1.5 "Segoe UI",system-ui,-apple-system,Arial,sans-serif}
+.wrap{max-width:1280px;margin:0 auto;padding:28px clamp(16px,3vw,40px) 80px}
+h1{margin:0;font-size:22px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
+h2{margin:0 0 4px;font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold)}
+.sub{margin:0 0 14px;color:var(--ash);font-size:13px}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;margin-bottom:22px}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+button,select,input{font:inherit;color:var(--bone);background:var(--char);border:1px solid var(--line-2);border-radius:6px;padding:8px 14px}
+button{cursor:pointer}
+button:hover{border-color:var(--gold)}
+button[aria-pressed="true"]{background:var(--bone);color:var(--night);border-color:var(--bone)}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.grid{display:grid;gap:16px}
+.tiles{grid-template-columns:repeat(auto-fit,minmax(190px,1fr));margin-bottom:16px}
+.two{grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));margin-top:16px}
+.card{background:var(--char);border:1px solid var(--line);border-radius:12px;padding:18px 20px;min-width:0}
+.tile b{display:block;font-size:34px;line-height:1.1;font-weight:700}
+.tile span{color:var(--ash);font-size:13px}
+.chart{position:relative;height:190px;display:flex;align-items:flex-end;gap:2px;margin-top:8px;border-bottom:1px solid var(--line-2)}
+.chart .col{flex:1;min-width:0;height:100%;display:flex;align-items:flex-end;position:relative}
+.chart .col i{display:block;width:100%;max-width:26px;margin:0 auto;border-radius:4px 4px 0 0;min-height:1px}
+.chart .col:hover{background:rgba(244,236,226,.06)}
+.axis{display:flex;justify-content:space-between;color:var(--ash-2);font-size:12px;margin-top:6px}
+.peak{position:absolute;left:0;top:-2px;color:var(--ash-2);font-size:12px}
+#tip{position:fixed;z-index:10;pointer-events:none;background:#000;border:1px solid var(--line-2);border-radius:6px;padding:6px 10px;font-size:13px;display:none;white-space:nowrap}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{font-weight:600;text-align:left;color:var(--ash);font-size:12px;letter-spacing:.08em;text-transform:uppercase;padding:6px 8px 8px 0;border-bottom:1px solid var(--line-2)}
+td{padding:7px 8px 7px 0;border-bottom:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere}
+th.n,td.n{text-align:right;padding-right:0;white-space:nowrap;font-variant-numeric:tabular-nums}
+td.k{position:relative}
+td.k .fill{position:absolute;left:0;bottom:0;height:2px;background:var(--ember);border-radius:2px}
+.scrollx{overflow-x:auto}
+.empty{color:var(--ash-2);padding:14px 0}
+.muted{color:var(--ash)}
+#login{max-width:420px;margin:16vh auto 0}
+#login form{display:flex;gap:8px;margin-top:16px}
+#login input{flex:1;min-width:0}
+#err{color:var(--bad);min-height:1.5em;margin-top:10px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div id="tip" role="status"></div>
+
+<div class="wrap" id="login" hidden>
+  <h1>ANQURI · statistiques</h1>
+  <p class="sub">Tableau de bord privé du site anquri.net.</p>
+  <form id="form"><input id="pw" type="password" autocomplete="current-password" aria-label="Mot de passe" placeholder="Mot de passe" required><button type="submit">Entrer</button></form>
+  <p id="err" role="alert"></p>
+</div>
+
+<div class="wrap" id="app" hidden>
+  <header>
+    <div><h1>ANQURI · statistiques</h1><p class="sub" id="range" style="margin:4px 0 0"></p></div>
+    <div class="bar" role="group" aria-label="Période">
+      <button type="button" data-days="7" aria-pressed="false">7 jours</button>
+      <button type="button" data-days="30" aria-pressed="true">30 jours</button>
+      <button type="button" data-days="90" aria-pressed="false">90 jours</button>
+      <button type="button" data-days="365" aria-pressed="false">1 an</button>
+      <button type="button" id="refresh">Actualiser</button>
+      <button type="button" id="logout">Quitter</button>
+    </div>
+  </header>
+
+  <div class="grid tiles" id="tiles"></div>
+
+  <div class="grid two" style="margin-top:0">
+    <section class="card"><h2>Pages vues par jour</h2><p class="sub">Heure UTC.</p><div id="c-views"></div></section>
+    <section class="card"><h2>Visiteurs par jour</h2><p class="sub">Un visiteur est compté une fois par jour.</p><div id="c-visitors"></div></section>
+  </div>
+
+  <div class="grid two">
+    <section class="card"><h2>Clics vers Steam</h2><p class="sub">Par jeu, bouton et emplacement.</p><div class="scrollx" id="t-steam"></div></section>
+    <section class="card"><h2>Pages</h2><p class="sub">Les plus consultées.</p><div class="scrollx" id="t-pages"></div></section>
+  </div>
+
+  <section class="card" style="margin-top:16px">
+    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:10px;margin-bottom:10px">
+      <div><h2>Tous les clics</h2><p class="sub" style="margin:0">Chaque ligne : un bouton ou un lien, à un endroit d'une page.</p></div>
+      <label class="muted">Événement <select id="f-event"></select></label>
+    </div>
+    <div class="scrollx" id="t-detail"></div>
+  </section>
+
+  <div class="grid two">
+    <section class="card"><h2>Provenance</h2><p class="sub">Site d'où viennent les visiteurs.</p><div class="scrollx" id="t-refs"></div></section>
+    <section class="card"><h2>Profondeur de lecture</h2><p class="sub">Part des pages vues ayant atteint chaque palier.</p><div class="scrollx" id="t-scroll"></div></section>
+    <section class="card"><h2>Sections vues</h2><p class="sub">Sections arrivées au milieu de l'écran.</p><div class="scrollx" id="t-sections"></div></section>
+    <section class="card"><h2>Événements</h2><p class="sub">Total par type.</p><div class="scrollx" id="t-events"></div></section>
+    <section class="card"><h2>Appareils</h2><p class="sub">Selon la largeur de la fenêtre.</p><div class="scrollx" id="t-devices"></div></section>
+    <section class="card"><h2>Navigateurs</h2><p class="sub">&nbsp;</p><div class="scrollx" id="t-browsers"></div></section>
+    <section class="card"><h2>Systèmes</h2><p class="sub">&nbsp;</p><div class="scrollx" id="t-systems"></div></section>
+    <section class="card"><h2>Langues</h2><p class="sub">Langue préférée du navigateur.</p><div class="scrollx" id="t-languages"></div></section>
+    <section class="card"><h2>Pages introuvables</h2><p class="sub">Adresses qui ont mené à la page 404.</p><div class="scrollx" id="t-404"></div></section>
+    <section class="card"><h2>Export</h2><p class="sub">Événements bruts d'une journée (un objet JSON par ligne).</p>
+      <div class="bar"><input type="date" id="x-day" aria-label="Jour à exporter"><button type="button" id="x-go">Télécharger</button></div><p class="sub" id="x-msg" style="margin-top:10px"></p></section>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var KEY = 'anq-stats-token', days = 30, data = null;
+  var nf = new Intl.NumberFormat('fr-FR');
+
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function token() { try { return sessionStorage.getItem(KEY) || ''; } catch (e) { return ''; } }
+  function setToken(t) { try { if (t) sessionStorage.setItem(KEY, t); else sessionStorage.removeItem(KEY); } catch (e) {} }
+  function show(login, msg) { $('login').hidden = !login; $('app').hidden = login; $('err').textContent = msg || ''; if (login) $('pw').focus(); }
+
+  function api(path) {
+    return fetch(path, { headers: { Authorization: 'Bearer ' + token() }, cache: 'no-store' }).then(function (r) {
+      if (r.status === 401) { setToken(''); throw new Error('Mot de passe incorrect.'); }
+      if (r.status === 429) throw new Error('Trop d\'essais. Réessayez dans une minute.');
+      if (r.status === 503) throw new Error('Le mot de passe (STATS_TOKEN) n\'est pas défini sur le serveur.');
+      if (!r.ok) throw new Error('Erreur ' + r.status + '.');
+      return r;
+    });
+  }
+
+  /* ── tableaux ── cols : [{h: en-tête, k: clé ou fonction, n: numérique}] ; la 1re colonne porte la barre */
+  function table(host, rows, cols, max) {
+    host.textContent = '';
+    if (!rows || !rows.length) { host.appendChild(el('p', 'empty', 'Aucune donnée sur la période.')); return; }
+    var t = el('table'), hr = el('tr');
+    cols.forEach(function (c) { var th = el('th', c.n ? 'n' : '', c.h); th.scope = 'col'; hr.appendChild(th); });
+    var thead = el('thead'); thead.appendChild(hr); t.appendChild(thead);
+    var tb = el('tbody'), top = max || Math.max.apply(null, rows.map(function (r) { return r.count || 0; }));
+    rows.forEach(function (r) {
+      var tr = el('tr');
+      cols.forEach(function (c, i) {
+        var v = typeof c.k === 'function' ? c.k(r) : r[c.k];
+        var td = el('td', c.n ? 'n' : (i === 0 ? 'k' : ''), c.n && typeof v === 'number' ? nf.format(v) : (v === '' || v == null ? '—' : String(v)));
+        if (i === 0 && top > 0 && r.count != null) { var f = el('span', 'fill'); f.style.width = Math.max(1, Math.round(r.count / top * 100)) + '%'; td.appendChild(f); }
+        tr.appendChild(td);
+      });
+      tb.appendChild(tr);
+    });
+    t.appendChild(tb); host.appendChild(t);
+  }
+  var KV = function (label) { return [{ h: label, k: 'key' }, { h: 'Nombre', k: 'count', n: true }]; };
+
+  /* ── histogramme journalier : une seule série, une seule teinte ── */
+  var tip = $('tip');
+  function jour(d) { return new Date(d + 'T00:00:00Z').toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', timeZone: 'UTC' }); }
+  function chart(host, rows, key, color, unit) {
+    host.textContent = '';
+    var max = Math.max.apply(null, rows.map(function (r) { return r[key]; }));
+    if (!max) { host.appendChild(el('p', 'empty', 'Aucune donnée sur la période.')); return; }
+    var box = el('div', 'chart'); box.setAttribute('role', 'img');
+    box.setAttribute('aria-label', unit + ' par jour, maximum ' + max);
+    box.appendChild(el('span', 'peak', 'max. ' + nf.format(max)));
+    rows.forEach(function (r) {
+      var col = el('div', 'col'), bar = el('i');
+      bar.style.height = (r[key] / max * 100) + '%'; bar.style.background = color;
+      if (!r[key]) bar.style.background = 'transparent';
+      col.appendChild(bar);
+      col.addEventListener('mousemove', function (e) {
+        tip.textContent = jour(r.day) + ' · ' + nf.format(r[key]) + ' ' + unit;
+        tip.style.display = 'block';
+        tip.style.left = Math.min(e.clientX + 14, window.innerWidth - tip.offsetWidth - 8) + 'px';
+        tip.style.top = (e.clientY - 34) + 'px';
+      });
+      col.addEventListener('mouseleave', function () { tip.style.display = 'none'; });
+      box.appendChild(col);
+    });
+    host.appendChild(box);
+    var ax = el('div', 'axis'); ax.appendChild(el('span', '', jour(rows[0].day))); ax.appendChild(el('span', '', jour(rows[rows.length - 1].day)));
+    host.appendChild(ax);
+  }
+
+  function detail() {
+    var f = $('f-event').value;
+    var rows = data.detail.filter(function (r) { return !f || r.name === f; }).slice(0, 150);
+    table($('t-detail'), rows, [{ h: 'Bouton ou lien', k: 'what' }, { h: 'Événement', k: 'name' }, { h: 'Emplacement', k: 'zone' }, { h: 'Page', k: 'page' }, { h: 'Clics', k: 'count', n: true }]);
+  }
+
+  function render() {
+    $('range').textContent = 'Du ' + jour(data.from) + ' au ' + jour(data.to) + ' · ' + data.days + ' jours';
+    var tiles = $('tiles'); tiles.textContent = '';
+    [['Pages vues', data.totals.views], ['Visiteurs (cumul des jours)', data.totals.visitors], ['Clics vers Steam', data.totals.steam], ['Autres événements', data.totals.events - data.totals.steam]]
+      .forEach(function (t) { var c = el('div', 'card tile'); c.appendChild(el('b', '', nf.format(t[1]))); c.appendChild(el('span', '', t[0])); tiles.appendChild(c); });
+
+    chart($('c-views'), data.byDay, 'views', '#FF6A2B', 'pages vues');
+    chart($('c-visitors'), data.byDay, 'visitors', '#E8B45E', 'visiteurs');
+
+    table($('t-steam'), data.steam, [{ h: 'Jeu', k: 'game' }, { h: 'Bouton', k: 'label' }, { h: 'Emplacement', k: 'zone' }, { h: 'Page', k: 'page' }, { h: 'Clics', k: 'count', n: true }]);
+    table($('t-pages'), data.pages, [{ h: 'Page', k: 'key' }, { h: 'Visiteurs', k: 'visitors', n: true }, { h: 'Vues', k: 'count', n: true }]);
+    table($('t-refs'), data.referrers, KV('Provenance'));
+    table($('t-events'), data.events, KV('Événement'));
+    table($('t-devices'), data.devices, KV('Appareil'));
+    table($('t-browsers'), data.browsers, KV('Navigateur'));
+    table($('t-systems'), data.systems, KV('Système'));
+    table($('t-languages'), data.languages, KV('Langue'));
+    table($('t-404'), data.notFound, KV('Adresse'));
+    table($('t-sections'), data.sections.map(function (r) { return { key: r.page + ' › ' + r.section, count: r.count }; }), KV('Page › section'));
+    var pct = function (k) { return function (r) { return r.views ? Math.min(100, Math.round(r[k] / r.views * 100)) + ' %' : nf.format(r[k]); }; };
+    table($('t-scroll'), data.scroll.map(function (r) { r.count = r.p25; return r; }),
+      [{ h: 'Page', k: 'page' }, { h: '25 %', k: pct('p25'), n: true }, { h: '50 %', k: pct('p50'), n: true }, { h: '75 %', k: pct('p75'), n: true }, { h: 'Bas de page', k: pct('p100'), n: true }]);
+
+    var sel = $('f-event'), cur = sel.value; sel.textContent = '';
+    var names = {}; data.detail.forEach(function (r) { names[r.name] = 1; });
+    var o = el('option', '', 'tous'); o.value = ''; sel.appendChild(o);
+    Object.keys(names).sort().forEach(function (n) { var op = el('option', '', n); op.value = n; sel.appendChild(op); });
+    if (names[cur]) sel.value = cur;
+    detail();
+  }
+
+  function load() {
+    if (!token()) { show(true); return; }
+    api('api/summary?days=' + days).then(function (r) { return r.json(); })
+      .then(function (d) { data = d; show(false); render(); })
+      .catch(function (e) { if (!token()) show(true, e.message); else { show(false); $('range').textContent = e.message; } });
+  }
+
+  $('form').addEventListener('submit', function (e) { e.preventDefault(); setToken($('pw').value); $('pw').value = ''; load(); });
+  $('logout').addEventListener('click', function () { setToken(''); data = null; show(true); });
+  $('refresh').addEventListener('click', load);
+  $('f-event').addEventListener('change', detail);
+  Array.prototype.forEach.call(document.querySelectorAll('[data-days]'), function (b) {
+    b.addEventListener('click', function () {
+      days = parseInt(b.getAttribute('data-days'), 10);
+      Array.prototype.forEach.call(document.querySelectorAll('[data-days]'), function (o) { o.setAttribute('aria-pressed', o === b ? 'true' : 'false'); });
+      load();
+    });
+  });
+  $('x-day').value = new Date().toISOString().slice(0, 10);
+  $('x-go').addEventListener('click', function () {
+    var d = $('x-day').value, msg = $('x-msg'); msg.textContent = '';
+    if (!d) return;
+    api('api/export?day=' + encodeURIComponent(d)).then(function (r) { return r.blob(); }).then(function (b) {
+      var a = el('a'); a.href = URL.createObjectURL(b); a.download = 'events-' + d + '.jsonl';
+      document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+    }).catch(function (e) { msg.textContent = /404/.test(e.message) ? 'Aucun événement ce jour-là.' : e.message; });
+  });
+  load();
+})();
+</script>
+</body>
+</html>

@@ -408,3 +408,87 @@ body.t-volt,body.t-marc,body.t-ludus,body.t-totem{background:var(--night)}
 img[src*="totemyth-"]{image-rendering:pixelated}
 /* cinq jeux dans le méga-menu : le statut passe sous le nom */
 .mega-card .cap{flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:6px}
+
+/* §16 ── passe UX (déc. 2026) ────────────────────────────────────────────── */
+::selection{background:var(--ember);color:var(--on-accent)}
+html{scrollbar-color:#3A2F27 var(--night)}
+section[id]{scroll-margin-top:calc(var(--head-h) + 20px)}
+.sec-head h1{font-size:clamp(40px,5.4vw,84px)}
+.slide .wm,.ghero .wm{height:auto}
+a.btn:active,button.btn:active{transform:none}
+
+/* page courante dans les menus */
+.mega-card[aria-current="page"]{box-shadow:0 0 0 2px var(--gold)}
+.drawer a[aria-current="page"]{color:var(--gold-2)}
+
+/* grille des jeux : les jeux sortis en grand, plus de case vide */
+#game-grid{grid-template-columns:repeat(6,1fr)}
+#game-grid .card{grid-column:span 2}
+#game-grid .card[data-state="out"]{grid-column:span 3;aspect-ratio:16/10}
+#game-grid .card[data-state="out"] .wm{height:72px}
+@media (max-width:900px){
+  #game-grid .card[data-state="out"]{grid-column:span 6}
+  #game-grid .card[data-state="dev"] .hook,#game-grid .card[data-state="dev"] .plat{display:none}
+  #game-grid .card[data-state="dev"] .top .chip:not(.dev){display:none}
+  #game-grid .card[data-state="dev"] .body{padding:14px}
+  #game-grid .card[data-state="dev"] .wm{height:34px}
+}
+@media (max-width:560px){
+  #game-grid .card[data-state]{grid-column:span 6;aspect-ratio:4/5}
+  #game-grid .card[data-state="out"] .wm{height:56px}
+  #game-grid .card[data-state="dev"] .hook{display:block}
+  #game-grid .card[data-state="dev"] .plat{display:flex}
+  #game-grid .card[data-state="dev"] .body{padding:22px}
+  #game-grid .card[data-state="dev"] .wm{height:52px}
+}
+/* une carte doit dire qu'elle se clique */
+#game-grid .card .plat::after,.more-games .card .plat::after{content:"Discover →";margin-left:auto;color:var(--gold);transition:transform .25s var(--ease)}
+#game-grid .card:hover .plat::after,.more-games .card:hover .plat::after{transform:translateX(4px)}
+.card:focus-visible{outline-offset:4px}
+
+/* héros : trois boutons tiennent sur une ligne, pleine largeur sur mobile */
+@media (max-width:560px){
+  .hero .actions .btn,.ghero .actions .btn,.cta-band .actions .btn{flex:1 1 100%;justify-content:center}
+  .hero .sound{bottom:auto;top:calc(var(--head-h) + 12px)}
+  .hero h1{font-size:clamp(44px,13.5vw,64px)}
+}
+
+/* pages de jeu : le bouton d'achat reste visible quand la sous-navigation défile */
+.subnav .btn{position:sticky;right:0;box-shadow:-18px 0 18px 4px rgba(11,9,7,.9)}
+
+/* visionneuse : précédent / suivant */
+.lightbox .lb-nav{top:50%;right:auto;transform:translateY(-50%);background:rgba(11,9,7,.6);font-size:22px;line-height:1}
+.lightbox .lb-prev{left:18px}
+.lightbox .lb-next{left:auto;right:18px}
+.lightbox .lb-nav:hover,.lightbox button:hover{border-color:var(--gold);color:var(--gold-2)}
+.lightbox .lb-count{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);font:600 13px/1 var(--f-head);letter-spacing:.18em;color:var(--ash)}
+
+/* kit presse : pas de tuile orpheline */
+.kit{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.foot-bottom a{color:var(--ash)}
+.foot-bottom a:hover{color:var(--bone)}
+
+/* pages de texte (confidentialité) et 404 */
+.prose-page,.lost{padding-top:clamp(130px,15vw,190px)}
+.prose{max-width:820px}
+.prose h1,.lost h1{font-size:clamp(40px,5.4vw,84px);margin:16px 0 26px}
+.prose h2{font-size:clamp(24px,2.2vw,32px);margin:46px 0 14px;color:var(--gold-2)}
+.prose p,.prose li{color:#DDD2C6}
+.prose .lead{font-size:20px;color:var(--bone)}
+.prose ul{padding-left:20px;display:grid;gap:10px}
+.prose a:not(.btn){color:var(--gold-2);text-decoration:underline;text-underline-offset:3px}
+.prose .optout{display:flex;flex-wrap:wrap;align-items:center;gap:16px;margin-top:22px}
+.lost{min-height:78svh;display:flex;align-items:center}
+.lost p{max-width:52ch;font-size:19px}
+.lost .actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+.lost-games{list-style:none;display:flex;flex-wrap:wrap;gap:8px 26px;margin:44px 0 0;padding:22px 0 0;border-top:1px solid var(--line)}
+.lost-games a{font:700 15px/1 var(--f-head);letter-spacing:.14em;color:var(--ash)}
+.lost-games a:hover{color:var(--gold-2)}
+
+/* menu mobile : fermé, il sort de l'ordre de tabulation ; ouvert, la page ne défile pas dessous */
+@media (max-width:1080px){
+  .drawer{visibility:hidden;transition:transform .35s var(--ease),visibility 0s .35s}
+  .nav-open .drawer{visibility:visible;transition:transform .35s var(--ease),visibility 0s}
+  body.nav-open{overflow:hidden}
+  .drawer a.btn{display:flex;font-size:18px;padding:0 20px;border-bottom:0}
+}

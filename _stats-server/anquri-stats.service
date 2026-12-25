@@ -1,0 +1,26 @@
+[Unit]
+Description=ANQURI - statistiques du site
+After=network.target
+
+[Service]
+User=anquri-stats
+Group=anquri-stats
+WorkingDirectory=/var/lib/anquri-stats
+ExecStart=/opt/anquri-stats/anquri-stats
+Environment=ASPNETCORE_URLS=http://127.0.0.1:5080
+Environment=STATS_DATA=/var/lib/anquri-stats/data
+Environment=DOTNET_BUNDLE_EXTRACT_BASE_DIR=/var/lib/anquri-stats/.net
+# contient STATS_TOKEN=... (fichier en mode 600, propriétaire root)
+EnvironmentFile=/etc/anquri-stats.env
+Restart=on-failure
+RestartSec=5
+
+# le service n'a besoin que de son dossier de données
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/var/lib/anquri-stats
+
+[Install]
+WantedBy=multi-user.target

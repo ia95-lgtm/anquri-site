@@ -30,7 +30,10 @@
     var o = document.body.classList.toggle('nav-open');
     burger.setAttribute('aria-expanded', o ? 'true' : 'false'); teinte();
   });
-  $$('.drawer a').forEach(function (a) { a.addEventListener('click', function () { document.body.classList.remove('nav-open'); teinte(); }); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && document.body.classList.contains('nav-open')) { burger.click(); burger.focus(); }
+  });
+  $$('.drawer a').forEach(function (a) { a.addEventListener('click', function () { document.body.classList.remove('nav-open'); burger.setAttribute('aria-expanded', 'false'); teinte(); }); });
 
   /* 4 ── héros vidéo : lecture muette en boucle, bouton son ; image fixe si « moins d'animations » */
   var hv = $('.hero video'), snd = $('.hero .sound');
@@ -104,20 +107,48 @@
     }, { once: true });
   });
 
-  /* 8 ── galerie : visionneuse plein écran */
+  /* 8 ── galerie : visionneuse plein écran, précédent / suivant (boutons, flèches, balayage) */
   var lb = $('.lightbox');
   if (lb) {
-    var lbi = $('img', lb), close = $('button', lb), last = null;
-    $$('.gallery button').forEach(function (b) {
-      b.addEventListener('click', function () {
-        last = b; lbi.src = b.getAttribute('data-full'); lbi.alt = $('img', b).alt;
-        lb.classList.add('open'); close.focus();
-      });
+    var lbi = $('img', lb), close = $('button', lb), vues = $$('.gallery button'), cur = 0, last = null;
+    function bouton(cls, label, signe) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'lb-nav ' + cls; b.setAttribute('aria-label', label); b.textContent = signe;
+      lb.appendChild(b); return b;
+    }
+    var compte = document.createElement('span'); compte.className = 'lb-count'; compte.setAttribute('aria-live', 'polite');
+    function montre(n) {
+      cur = (n + vues.length) % vues.length;
+      lbi.src = vues[cur].getAttribute('data-full'); lbi.alt = $('img', vues[cur]).alt;
+      compte.textContent = (cur + 1) + ' / ' + vues.length;
+    }
+    if (vues.length > 1) {
+      bouton('lb-prev', 'Previous screenshot', '‹').addEventListener('click', function () { montre(cur - 1); });
+      bouton('lb-next', 'Next screenshot', '›').addEventListener('click', function () { montre(cur + 1); });
+      lb.appendChild(compte);
+    }
+    vues.forEach(function (b, k) {
+      b.addEventListener('click', function () { last = b; montre(k); lb.classList.add('open'); close.focus(); });
     });
     function ferme() { lb.classList.remove('open'); if (last) last.focus(); }
     close.addEventListener('click', ferme);
     lb.addEventListener('click', function (e) { if (e.target === lb) ferme(); });
-    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && lb.classList.contains('open')) ferme(); });
+    document.addEventListener('keydown', function (e) {
+      if (!lb.classList.contains('open')) return;
+      if (e.key === 'Escape') ferme();
+      else if (e.key === 'ArrowRight') montre(cur + 1);
+      else if (e.key === 'ArrowLeft') montre(cur - 1);
+      else if (e.key === 'Tab') {            /* le focus reste dans la visionneuse */
+        var bs = $$('button', lb), i = bs.indexOf(document.activeElement);
+        e.preventDefault(); bs[(i + (e.shiftKey ? -1 : 1) + bs.length) % bs.length].focus();
+      }
+    });
+    var lx = null;
+    lb.addEventListener('touchstart', function (e) { lx = e.touches[0].clientX; }, { passive: true });
+    lb.addEventListener('touchend', function (e) {
+      if (lx === null) return; var dx = e.changedTouches[0].clientX - lx; lx = null;
+      if (Math.abs(dx) > 50) montre(cur + (dx < 0 ? 1 : -1));
+    });
   }
 
   /* 9 ── sous-navigation des pages de jeu : section courante */
