@@ -1,0 +1,2 @@
+*.service text eol=lf
+Caddyfile.extrait text eol=lf
